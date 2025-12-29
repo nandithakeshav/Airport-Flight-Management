@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Air Traffic Control Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+
+        body.light-theme {
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 20px;
+            background: url('{{ url_for('static', filename='images/background.jpg') }}') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark-theme {
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 20px;
+            background: #121212 fixed;
+            background-size: cover;
+            color: #ddd;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Cards */
+        body.light-theme .card {
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            color: #333;
+        }
+        body.dark-theme .card {
+            background: #1e1e1e;
+            box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+            color: #ddd;
+        }
+
+        /* Table styling for both themes */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+        body.light-theme table, body.light-theme th, body.light-theme td {
+            border: none;
+            background: #fefefe;
+            color: #555;
+        }
+        body.dark-theme table, body.dark-theme th, body.dark-theme td {
+            border: none;
+            background: #222;
+            color: #ddd;
+        }
+        th {
+            background: #e3eaf8;
+            color: #004085;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        body.dark-theme th {
+            background: #333;
+            color: #bbb;
+        }
+        tr:hover td {
+            background: #dde4f7;
+            cursor: pointer;
+        }
+        body.dark-theme tr:hover td {
+            background: #444;
+        }
+        .emergency-row td {
+            background: #fdecea !important;
+            color: #a94442 !important;
+            font-weight: 700;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            background: inherit;
+            padding: 10px 15px;
+            border-radius: 8px;
+            min-width: 150px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+            color: inherit;
+            transition: box-shadow 0.3s;
+        }
+        body.light-theme .stat-box {
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+        body.dark-theme .stat-box {
+            box-shadow: 0 0 5px rgba(255,255,255,0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+            text-decoration: none;
+            user-select: none;
+            display: inline-block;
+            color: #fff;
+        }
+        .btn-primary {
+            background: #007bff;
+            box-shadow: 0 4px 8px rgba(0,123,255,0.3);
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+            box-shadow: 0 6px 10px rgba(0,86,179,0.4);
+        }
+        .btn-danger {
+            background: #dc3545;
+            box-shadow: 0 4px 8px rgba(220,53,69,0.3);
+        }
+        .btn-danger:hover {
+            background: #a71d2a;
+            box-shadow: 0 6px 10px rgba(167,29,42,0.5);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 8px rgba(108,117,125,0.3);
+        }
+        .btn-secondary:hover {
+            background: #495057;
+            box-shadow: 0 6px 10px rgba(73,80,87,0.5);
+        }
+
+        /* Inputs */
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            transition: border-color 0.2s ease;
+            color: #333;
+            background: #fff;
+        }
+        body.dark-theme input[type="text"],
+        body.dark-theme input[type="number"],
+        body.dark-theme select {
+            border-color: #555;
+            background: #333;
+            color: #ddd;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 8px rgba(0,123,255,0.25);
+        }
+
+        .filter-form {
+            gap: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-form input, .filter-form select {
+            max-width: 200px;
+        }
+
+        /* Image gallery */
+        .image-gallery {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .image-gallery img {
+            max-width: 30%;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            height: auto;
+            transition: transform 0.3s ease;
+        }
+        .image-gallery img:hover {
+            transform: scale(1.05);
+        }
+        @media (max-width: 768px) {
+            .image-gallery img {
+                max-width: 80%;
+            }
+        }
+    </style>
+    <script>
+      window.onload = function() {
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const currentTheme = localStorage.getItem('theme') || 'light-theme';
+        document.body.classList.add(currentTheme);
+
+        themeToggleBtn.onclick = function() {
+          if(document.body.classList.contains('light-theme')) {
+            document.body.classList.replace('light-theme', 'dark-theme');
+            localStorage.setItem('theme', 'dark-theme');
+          } else {
+            document.body.classList.replace('dark-theme', 'light-theme');
+            localStorage.setItem('theme', 'light-theme');
+          }
+        };
+      };
+    </script>
+</head>
+<body>
+<div class="top-bar">
+    <h1>Air Traffic Control System</h1>
+    <div>
+      <button id="theme-toggle-btn" class="btn btn-secondary" style="margin-right:10px;">Toggle Light/Dark</button>
+      <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    </div>
+</div>
+
+<div class="overlay">
+
+    <div class="image-gallery">
+        <img src="{{ url_for('static', filename='images/img1.jpg') }}" alt="Image 1" />
+        <img src="{{ url_for('static', filename='images/img2.jpg') }}" alt="Image 2" />
+        <img src="{{ url_for('static', filename='images/img3.jpg') }}" alt="Image 3" />
+    </div>
+
+    <div class="card">
+        <h2>Add Flight Request</h2>
+        <form method="POST">
+            <input type="hidden" name="form_type" value="add_flight" />
+            <label>Flight Number:</label>
+            <input type="text" name="flight_number" required />
+
+            <label>Operation:</label>
+            <select name="operation_type">
+                <option value="take-off">Take-Off</option>
+                <option value="landing">Landing</option>
+            </select>
+
+            <label>Priority:</label>
+            <select name="priority">
+                <option value="emergency">Emergency</option>
+                <option value="medical">Medical</option>
+                <option value="VIP">VIP</option>
+                <option value="regular">Regular</option>
+            </select>
+
+            <label>Sub-Priority (lower number = higher importance):</label>
+            <input type="number" name="sub_priority" min="1" max="100" value="100" required />
+
+            <button type="submit" class="btn btn-primary">Add Request</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Dashboard Statistics</h2>
+        <div class="stats">
+            <div class="stat-box">
+                <strong>Total Pending:</strong> {{ total_pending }}
+            </div>
+            <div class="stat-box">
+                <strong>Total Completed:</strong> {{ total_completed }}
+            </div>
+            <div class="stat-box">
+                <strong>Emergency Pending:</strong> {{ count_by_priority["emergency"] }}
+            </div>
+            <div class="stat-box">
+                <strong>Medical Pending:</strong> {{ count_by_priority["medical"] }}
+            </div>
+            <div class="stat-box">
+                <strong>VIP Pending:</strong> {{ count_by_priority["VIP"] }}
+            </div>
+            <div class="stat-box">
+                <strong>Regular Pending:</strong> {{ count_by_priority["regular"] }}
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Pending Queue</h2>
+
+        <form method="GET" class="filter-form">
+            <div>
+                <label>Search by Flight No:</label>
+                <input type="text" name="search" value="{{ search_query }}" />
+            </div>
+            <div>
+                <label>Filter by Priority:</label>
+                <select name="filter_priority">
+                    <option value="">All</option>
+                    <option value="emergency" {% if filter_priority=="emergency" %}selected{% endif %}>Emergency</option>
+                    <option value="medical" {% if filter_priority=="medical" %}selected{% endif %}>Medical</option>
+                    <option value="VIP" {% if filter_priority=="VIP" %}selected{% endif %}>VIP</option>
+                    <option value="regular" {% if filter_priority=="regular" %}selected{% endif %}>Regular</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">Apply</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Position</th>
+                    <th>Flight Number</th>
+                    <th>Operation</th>
+                    <th>Priority</th>
+                    <th>Sub-Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in queue %}
+                <tr class="{% if item.priority_level == 'emergency' %}emergency-row{% endif %}">
+                    <td>{{ item.position }}</td>
+                    <td>{{ item.flight_number }}</td>
+                    <td>{{ item.operation_type }}</td>
+                    <td>{{ item.priority_level }}</td>
+                    <td>{{ item.sub_priority }}</td>
+                </tr>
+                {% endfor %}
+                {% if queue|length == 0 %}
+                <tr>
+                    <td colspan="5">No pending requests.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <br />
+        <form action="{{ url_for('process_next') }}" method="get">
+            <button type="submit" class="btn btn-danger">Process Next Request</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Completed Flights (History)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Flight Number</th>
+                    <th>Operation</th>
+                    <th>Priority</th>
+                    <th>Sub-Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                <tr>
+                    <td>{{ h.flight_number }}</td>
+                    <td>{{ h.operation_type }}</td>
+                    <td>{{ h.priority_level }}</td>
+                    <td>{{ h.sub_priority }}</td>
+                </tr>
+                {% endfor %}
+                {% if history|length == 0 %}
+                <tr>
+                    <td colspan="4">No flights processed yet.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
